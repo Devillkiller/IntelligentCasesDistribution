@@ -1,0 +1,414 @@
+﻿Опис задачі,"Номер запису
+у ІІТ","Виконавець,
+визначений розробленою ІІТ","Виконавець, визначений ШІ",
+"We create a file through the REST API, and the POST succeeds and returns the new ContentVersion Id. A GET on that very same Id, issued immediately afterwards by the same user, returns 404. The record is not found, even though the platform just told us it exists. We could not insert a ContentDocumentLink for the file either.
+
+Minimal repro in anonymous Apex, run as the affected user:
+
+HttpRequest req = new HttpRequest();
+req.setHeader('Authorization', 'Bearer ' + UserInfo.getSessionId());
+req.setHeader('Content-Type', 'application/json');
+req.setEndpoint(URL.getOrgDomainUrl().toExternalForm() + '/services/data/v59.0/sobjects/ContentVersion');
+req.setMethod('POST');
+req.setBody(
+    '{""Title"": ""Test file"",' +
+    '""PathOnClient"": ""test.pdf"",' +
+    '""VersionData"": ""PGJhc2U2NCBvZiB0aGUgUERGPg==""}'
+);
+HttpResponse res = new Http().send(req);
+String cvId = (String) ((Map<String, Object>) JSON.deserializeUntyped(res.getBody())).get('id');
+
+req = new HttpRequest();
+req.setHeader('Authorization', 'Bearer ' + UserInfo.getSessionId());
+req.setHeader('Content-Type', 'application/json');
+req.setEndpoint(
+    URL.getOrgDomainUrl().toExternalForm() + '/services/data/v59.0/sobjects/ContentVersion/' + cvId
+    + '?fields=Id,ContentDocumentId'
+);
+req.setMethod('GET');
+res = new Http().send(req);
+System.assertEquals(200, res.getStatusCode());
+The POST returns an Id, but the assertion fails because the GET returns 404. Other users in the same org do not have the problem. Users also cannot find their own uploaded files in the UI, and SOQL against ContentVersion returns no rows for the file.
+
+I already checked the sharing setup and the user's ""View All Data"" and ""Query All Files"" permissions. The user has all of them and the file is still not visible.
+
+What can cause a file to be created but then be invisible to the user who created it?
+
+One more note: if we include ""FirstPublishLocationId"": ""a1m000000someIdYA2"", file became visible.",00003640,Apex Dev Specialist,LWC Dev Specialist,FALSE
+"I would like to understand the best approach for restoring Salesforce records when multiple objects are related to each other.
+
+For example, consider a Salesforce org where Account and Contact records are connected through lookup relationships. If records are accidentally deleted or lost, restoring the data may require more than simply importing the records again.
+
+I want to understand how Salesforce handles these relationships during the restoration process.",00003641,Dev Admin Specialist,Apex Dev Specialist,FALSE
+"I’m running into a weird Salesforce lookup UI issue between two users in the same role hierarchy (an agent and their manager).Both have identical Permission Set Groups, but when I click ""Show more results..."" on a lookup field, they get two completely different modals:
+
+-agent: sees the newer LWC Advanced Search modal (with radio buttons and a Select button) enter image description here
+
+-manager: sees the older Aura lookup modal (no radio buttons, just clickable Account Name links and Cancel) enter image description here
+
+I found this article about advanced lookup search that was introduced after '25 release and I noticed that I have both behaviours. I don't understand why the manager sees the old aura modal -> https://help.salesforce.com/s/articleView?id=001977266&type=1
+
+Any suggestions? Thank you",00003642,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"When i tried to open visual editor via Personalization extension for the configured website. Visual editor code throwing a error, which stops sitemap to load in visual editor.
+
+ERROR: Uncaught TypeError: Cannot read properties of null (reading 'classList') (anonymous) @ visual-editor.ts:150 (anonymous) @ launch.entry.ts:127 webpack_require @ bootstrap:19 (anonymous) @ bootstrap:83 (anonymous) @ launch.js:1 PendingScript
+injectEditorLaunchScript @ evergage.min.js:1037 document.addEventListener.once @ evergage.min.js:1095 (anonymous) @ evergage.min.js:200 ec @ evergage.min.js:120 (anonymous) @ evergage.min.js:1119",00003643,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"I build a second-generation managed package that contains one permission set for an integration user. The source permission set has a few user permissions (including ViewAllData) and no objectPermissions entry for AlternativePaymentMethod or for any other object that is missing from my build org.
+
+A validated package version (built with --code-coverage) builds fine, but installing it fails in every sandbox I tried:
+
+sf package install --package ""04t..."" -r --wait 20 --publish-wait 20
+
+{
+  ""name"": ""PackageInstallError"",
+  ""message"": ""Encountered errors installing the package! Installation errors: \n1) PermissionSet(IntegrationUser) In field: object - no CustomObject named AlternativePaymentMethod found, Details: IntegrationUser: In field: object - no CustomObject named AlternativePaymentMethod found"",
+  ""exitCode"": 1,
+  ""context"": ""Install"",
+  ""status"": 1,
+  ""commandName"": ""Install""
+}
+(I only replaced the permission set name.) The same package version installs without problems in a fresh scratch org.
+
+An earlier version of the same source, built with --skip-validation, behaved differently. It built and some installs worked, but others failed with a different error:
+
+PermissionSet Permission Read ChildObject__c depends on permission(s): Read Account
+ChildObject__c is a custom object that exists only in the subscriber org and has a master-detail relationship to Account. My package never references it.
+
+Questions:
+
+Where does AlternativePaymentMethod come from, when it is not in my permission set source?
+Why do validated and unvalidated builds of the same source behave differently?
+What can I do to get a working install?",00003644,Dev Admin Specialist,LWC Dev Specialist,FALSE
+"Per the title:
+
+Setup on Contact
+
+A before-save record-triggered flow (Fast Field Updates) that sets Email to lowercase with LOWER({!$Record.Email})
+A custom validation rule: ISBLANK(Email)
+An active duplicate rule with a matching rule on Email (exact match), Action on Create = Block
+An existing Contact has jane.doe@example.com. I then insert a new Contact through Data Loader (Bulk API off) with Jane.Doe@Example.com.
+
+What I expect, based on the Triggers and Order of Execution page
+
+The before-save flow runs first and changes the email to jane.doe@example.com
+Before triggers run
+System validation and custom validation rules run
+Duplicate rules run, see the lowercased value, and block the insert as a duplicate
+Questions
+
+Is it correct that the duplicate rule evaluates the value already changed by the before-save flow, so the insert is blocked?
+Is there anything in this sequence that behaves differently for a Data Loader / API insert compared to a save from the UI? (I know layout-level required fields are not enforced through the API, but I'm not sure about anything else.)
+Would the result change if the Bulk API option is turned on in Data Loader?
+I'd like to confirm this behaviour, especially for the API case, before the explanation goes out.",00003645,Dev Admin Specialist,LWC Dev Specialist,FALSE
+"I tried to use named credential to store the password inside custom header and merge the header in apex class, but it throws the below error
+
+httpReq.setEndpoint('callout:DB_Directo_API'+ '/Sintegra/Sintegra?Password={!$Credential.DB_Directo_External_Credential.password}&CNPJ=' + input.taxId +'&IE=' + ieParam + PARAM_ESTADO + input.estado + FORMAT_JSON);
+
+httpReq.setEndpoint('callout:DB_Directo_API'+ '/Sintegra/Sintegra?Password={!URLENCODE($Credential.DB_Directo_External_Credential.password)}&CNPJ=' + input.taxId +'&IE=' + ieParam + PARAM_ESTADO + input.estado + FORMAT_JSON);
+
+Error thrown: System.CalloutException: Illegal character in opaque part at index 45: callout:DB_Directo_API/Receita/CNPJ?Password={!URLENCODE($Credential.DB_Directo_External_Credential.password)}&CNPJ=76093731010315&format=json
+
+It seems that for APIs using password inside query params, we cannot store the password inside both legacy named credential and external credentials, rather to store the password inside a protected custom setting or metadata.
+
+Since a custom setting or metadata can be made protected only inside a managed package, is there any way to accomplish this with use of named and external credential?",00003646,Apex Dev Specialist,Apex Dev Specialist,TRUE
+"I have an Experience Cloud site where guest users submit form with consents and it should be the only way guest users can create Consent__c records.
+
+I wonder which approach would be better:
+
+Option 1: Give the guest profile Create on Consent__c (with FLS limited to the fields on the form) and insert in user mode.
+
+I have generally been of the opinion that the safest approach is not to grant guest users the permissions to create any objects at all, but in this case, they must be created somehow.
+
+Option 2: Don’t grant any object permissions and insert in system mode. This limits creation to my code path, but it means running elevated code that’s exposed to unauthenticated users, which Salesforce generally also advises against.
+
+Questions:
+
+For a “create only in this specific place” requirement, which approach is considered better practice, and does either one can cause real problems?",00003647,Security Admin Specialist,LWC Dev Specialist,FALSE
+"Am I the only one who really doesn't like Slack?
+
+I've been using the Trailblazer Community on Trailhead for quite some time, and I've genuinely grown used to it. I find it much easier to navigate, more community-focused, and simply a better place to connect with other Trailblazers.
+
+Honestly, I don't feel Slack is going to be a proper replacement. It feels overcrowded, unnecessarily complicated, and full of features that, in my opinion, don't really add much value to the experience.
+
+I'm also getting a bit tired of AI agents jumping into conversations with answers. Don't get me wrong, AI is useful, but if I need an AI-generated answer, I can simply ask AI myself. What I value in a community is real discussions, shared experiences, and learning from other people.
+
+I also really dislike Slack's interface and the way information is organized. Everything feels a bit cluttered, and I don't find it particularly enjoyable to use.
+
+I honestly wish Salesforce would reconsider and bring back the Trailhead-based community experience.
+
+I'd love to hear what others think. Am I alone in feeling this way?",00003648,Service Admin Specialist,Service Admin Specialist,TRUE
+"I retrieved a Product2 page layout through the Metadata API and tried to deploy it to another org. The deploy fails with:
+
+Invalid field: Product2 in related list: ProductItems
+The layout has the Product Items related list (Field Service) on it. The retrieved XML contains this:
+
+<relatedLists>
+    <fields>Product2</fields>
+    <fields>Location</fields>
+    <fields>QuantityOnHand</fields>
+    <relatedList>ProductItems</relatedList>
+</relatedLists>
+I did not write Product2 there by hand. It came straight out of the retrieve. What I observed:
+
+Deploying the retrieved layout unchanged to the same org succeeds.
+Deploying the same unchanged file to a different org fails with the error above.
+Going back to the original org, if any modifications are made in the layout in the org or in the metadata, even if we add an extra space to the end of line and deployed again, that also fails with the same error.
+Product2 on a Product Item is the lookup back to the Product the user is already looking at, so I understand why it would be pointless as a column. The layout editor does not let me add it, either. But then why does retrieve write it into the XML, and why does deploy reject it?
+
+Is this expected, and how do I get a layout like this through a deploy?",00003649,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"When I am on the order history detail page and clicking on order to open the track order details page, without refreshing the screen, if I clicked on back arrow on the browser it is going back to order history detail. But when refreshing once and clicking same back error it is giving me invalid page error. Ideally it should go to order history details page, if we refreshed or not or refreshed multiple times also, every time it should redirect to the order history details when clicking back arrow from track order details page.",00003650,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"We use Reply Mail Management in Salesforce Marketing Cloud Advanced to forward replies to a central inbox.
+
+We have identified instances where clients replied to Marketing Cloud emails but their responses never reached the forwarding inbox. However, when we test the same process ourselves by sending an email through Marketing Cloud and replying to it, the response comes through successfully.
+
+We've already investigated our receiving infrastructure. Greylisting was identified and the relevant Salesforce domain has now been allowed, rather than individual dynamically generated bounce-e360-... addresses. Subsequent end-to-end tests have been successful.
+
+Despite this, our investigation identified around 100 previous replies that did not reach the mailbox, and we haven't been able to recover their content.
+
+What could explain genuine recipient replies not being received while our own RMM tests work successfully?",00003651,Apex Dev Specialist,LWC Dev Specialist,FALSE
+"I'm working with Salesforce Data Cloud and trying to create a Batch Data Transform using data ingested from a custom Salesforce CRM object called Booking. The Booking object contains records in my Salesforce org. I've created a Data Stream using this object, and the stream was successfully created. Data Cloud also generated the corresponding Booking Data Lake Object (DLO), which I've added to my Data Space. Now, when I select the Booking DLO as the source in Batch Data Transform, the input preview doesn't display any records. Because of this, I'm unable to proceed with adding transformation nodes such as Filter. Here's what I've already tried: Verified that I have the necessary Data Cloud permissions. Disabled and re-enabled the preview. Refreshed the transformation canvas. Deleted and recreated the Data Stream and Booking DLO. Deleted the existing Booking records and inserted them again using Apex. Recreated the Batch Data Transform. Unfortunately, the preview is still empty. Please help",00003652,Dev Admin Specialist,Apex Dev Specialist,FALSE
+"I am building a GitHub Actions workflow that creates a trial org (Partner Developer / Sales Enterprise) on demand from an Environment Hub with the SignupRequest object and then installs packages into it. To get headless access to the new org I use Proxy Signup: I pass ConnectedAppConsumerKey and ConnectedAppCallbackUrl on the request and plan to exchange the returned AuthCode for a refresh token.
+
+Request:
+
+sf data create record --sobject SignupRequest -o envhub --values ""Company='Acme' Country='US' Subdomain='acme-trial' SignupEmail='admin@example.com' Username='admin@acme-trial.example' LastName='Doe' FirstName='Jane' ShouldConnectToEnvHub=true Edition='Sales Enterprise' ConnectedAppConsumerKey='<consumer key>' ConnectedAppCallbackUrl='https://example.com/oauth/callback'""
+Successfully created record: 0SR...
+Then I poll the record:
+
+sf data query -o envhub -q ""SELECT Status, ErrorCode, CreatedOrgId, CreatedOrgInstance, AuthCode FROM SignupRequest WHERE Id = '0SR...'""
+The status stays InProgress for a few minutes and then ends like this every time:
+
+┌────────┬───────────┬─────────────────┬────────────────────┬──────────┐
+│ STATUS │ ERRORCODE │ CREATEDORGID    │ CREATEDORGINSTANCE │ AUTHCODE │
+├────────┼───────────┼─────────────────┼────────────────────┼──────────┤
+│ Error  │ C-1016    │ 00D...          │ USAxxxx            │ null     │
+└────────┴───────────┴─────────────────┴────────────────────┴──────────┘
+So the org itself is created (CreatedOrgId is populated), but the request fails and I never get an AuthCode. As far as I can tell C-1016 means ""Error while configuring the OAuth connected app"", but nothing says which part of the configuration is wrong.
+
+What I have already tried, always with the same result:
+
+An External Client App with all scopes selected and ""Enable Authorization Code and Credentials Flow"" turned on.
+A classic Connected App created in my own Developer Edition org, with all scopes selected.
+A classic (""legacy"") Connected App that belongs to a customer, with full and refresh_token, later with web and api added as well.
+Two different Environment Hubs (the customer's production org and my personal one).
+Creating the SignupRequest from the Environment Hub UI (clone of an existing record) instead of the CLI.
+Making sure the consumer key is the current one and that the callback URL matches the one on the app exactly.
+Am I missing a setting on the Connected App, or is Proxy Signup with ConnectedAppConsumerKey currently broken?",00003653,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"My Case
+I need to build a custom LWC that allows users to search for Product records based on a search term. The component should return records from this single object, and the search term should be evaluated against both the 'Name' field and a 'Long Text' field. In addition to text-based searching, there will be filters to narrow down the results, including several picklist fields, a price range, and a product start date range. The search terms do not need to be the full names of the Products being returned.
+
+The Question
+I am weighing whether to use SOSL or SOQL for this use case. My initial instinct is that text-based searching points toward SOSL—especially since the number of active products is unlikely to approach 2,000 (which, as I understand it, is the limit on the number of records the SOSL search engine processes for a given query).
+
+Issue with SOSL
+I emphasize the word ""active"" because this is determined by a checkbox on the Product object. This brings me to my primary concern with SOSL: the total number of Product records (both active and inactive) could exceed 2,000. As I understand it, if I perform a search with an ""Active = TRUE"" filter, SOSL might evaluate the search term against a set of 2,000 records that includes inactive ones, and then return only the active subset. This could mean that a record the user is looking for—which should be returned—might not appear in the results at all. I am wondering whether my concern regarding SOSL in this case is justified, and whether its superior performance for text searches—compared to SOQL—outweighs the potential risk of failing to return all the records that should be retrieved.",00003654,Apex Dev Specialist,LWC Dev Specialist,FALSE
+"I am working on a Salesforce CRM implementation where we need to ensure that users enter the required information before closing an Opportunity.
+
+For example, when an Opportunity Stage is changed to Closed Won, the user should be required to enter the Contract Number field.
+
+If the Contract Number field is empty, Salesforce should display an error message and prevent the user from saving the record.
+
+I would like to understand how this can be achieved using a Salesforce Validation Rule.
+
+What is the recommended approach for implementing this requirement?",00003655,Security Admin Specialist,LWC Dev Specialist,FALSE
+"We make a cross-platform (Mac and Windows) desktop application for Salesforce org management. It installs on customer machines and uses the Partner SOAP API and the Metadata API (retrieve and deploy) heavily. Customers authorize our connected app with the OAuth web server flow and PKCE.
+
+Customer admins are now seeing our app flagged on the App Insights page (""Monitor App Security on the Insights Page""). As I read that page, an app passes only if it has refresh token rotation, PKCE, and refresh token TTL, plus at least one proof-of-possession control: either a Refresh Token IP Allowlist or DPoP.
+
+Neither proof-of-possession option seems workable for a desktop app:
+
+IP allowlist: Our users connect from offices, homes, VPNs, and travel networks all over the world. There is no fixed range of IP addresses to put on the allowlist.
+
+DPoP: We implemented DPoP per the ""OAuth 2.0 DPoP Guide"" (dpop_jkt on the authorize request, ES256 proofs, nonce handling, ath claim). The token endpoint returns token_type DPoP, and the DPoP-bound token works:
+
+POST /services/oauth2/userinfo   Authorization: DPoP + proof   -> 200
+GET  /services/data/v68.0/query  Authorization: DPoP + proof   -> 200
+GET  /services/data/v68.0/query  Authorization: Bearer         -> 401 (as expected)
+But every SOAP service rejects the same token:
+
+/services/Soap/u/68.0/{orgId}  (Partner)     -> 500
+/services/Soap/c/68.0/{orgId}  (Enterprise)  -> 500
+/services/Soap/m/68.0/{orgId}  (Metadata)    -> 500
+/services/Soap/T/68.0/{orgId}  (Tooling)     -> 500
+
+INVALID_SESSION_ID: Invalid Session ID found in SessionHeader: Illegal Session
+We tried every variation we could think of: with and without the SessionHeader, with and without the DPoP and Authorization headers, the Bearer and DPoP authorization schemes, 15- and 18-character org IDs, a proof with and without a nonce, and API versions 64.0 and 68.0. The SOAP faults carry no WWW-Authenticate or DPoP-Nonce header. The results are the same in two different orgs. The ""OAuth 2.0 DPoP Supported Flows and Endpoints"" help page lists both SOAP API and Metadata API as supported.
+
+Moving to REST isn't an option for us, because Metadata API retrieve has no REST equivalent.
+
+Questions:
+
+Has anyone gotten a DPoP-bound access token to work with the SOAP API or the Metadata API? If so, how did you send the token and the proof?
+Does App Insights count DPoP as satisfied when the connected app only allows DPoP, or only when it requires DPoP?
+Is there a recommended way for a desktop app (a public client with no fixed IP addresses) that depends on the Metadata API to pass the App Insights proof-of-possession check today?
+We have also opened a Salesforce support case and will post the answer here.",00003656,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"I am seeing some fields in Opportunity Product related list in Opportunity record.
+
+When I click on Edit Product, I do not see one field which I want.
+
+I tried checking in Opportunity Product->Page Layouts and verified in Multi-Line Layout, the field was not there in Available Fields and Selected Fields in most of the layouts.
+
+I have followed the Salesforce documentation https://help.salesforce.com/s/articleView?id=platform.layouts_opp_product_multiline.htm&type=5 but still not able to see the field in the Edit Product layout.
+
+Does anyone have",00003657,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"I am unable to figure out how to use Adobe Sign Text Tags to use a calculated field formula based on a field in Salesforce. I've got the regular text tags figured out, but rather than creating a new custom field in Salesforce, would love to just use Adobe Sign calculations.
+
+I am trying to transform the Record Type Name into more user friendly text. Merge Mapping record includes Target Document Field as ""RecordType"" and when I use ""{{RecordType_es_}}"" in the document, it correctly displays the Record Type Name.
+
+My current best effort but doesn't work when I preview the document before sending:
+
+{{SubscriptionType_es_:calc(lookup(RecordType, ""New_Opp=New,Renewal_Opp=Renewal"", ""Other""))}}
+Potentially relevant questions:
+
+Does ""RecordType"" in the formula need to be ""RecordType_es"" instead? I've tried both with and without but in case someone knows for sure.
+Does ""signer1"" need to be added as an attribute to the text tag? I've tried but can't get to work either way.
+Adobe Sign Text Tags Guide / Adobe Sign Text Tags Calculation Doc",00003658,Admin Dev Specialist,LWC Dev Specialist,FALSE
+"I’m hoping someone can assist here as we just can’t work this one out.
+
+We use Riva Cloud Sync between Microsoft Exchange/Outlook and Salesforce Lightning.When users accept a calendar invite in Outlook (whether from shared mailboxes or external organizers), Riva (I’m assuming) marks the item in their Outlook calendar as ""Deleted by CRM"" shortly afterward. Key Observations: The Event is NOT hard-deleted. Running SOQL queries confirms IsDeleted = false and the parent Event record remains active in Salesforce. The specific user who accepted the invite loses visibility or their EventRelation association in Salesforce. During Riva's CRM-to-Exchange sync pass, the API query under that user's context no longer returns the event, so Riva flags the Outlook item as ""Deleted by CRM"". No manual deletions are performed by users or admins in Outlook or Salesforce and for events with multiple invitees, this happens for some users and not for other. What could be causing this.",00003659,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"What I found
+
+A third-party doc says the exp claim must be within 3 minutes of issue. I couldn’t find that stated clearly in Salesforce’s own docs.
+
+I tested a sandbox with assertions from 3 minutes up to 2 years. Every one was accepted at the token endpoint (200 with an access token).
+
+I also tested a JWT with a 10-day exp and re-sent it 30+ minutes later. It was still accepted.
+
+Questions
+
+What is the official maximum for the JWT assertion’s exp? Is there a link to the doc?
+
+Is it enforced, or only checked that exp isn’t in the past?
+
+Does production behave the same as sandbox, or could this change in a future release?
+
+Is there any org or app setting that affects it?
+
+Is it safe to rely on a long exp, or is the right pattern always to generate a fresh short-lived JWT?",00003660,Dev Admin Specialist,LWC Dev Specialist,FALSE
+"When logging in i am receiving the following error ""UNSUPPORTED_API_VERSION"" as depicted in the attached image.
+
+This is the first time i have come across this issue and i cant advise if it is an ongoing issue as i only access the workbend to upload quarterly price list updates.
+
+If you could advise how to resolve.",00003661,Apex Dev Specialist,LWC Dev Specialist,FALSE
+"This past weekend, our org has experience the degradation of the following fields for most users (basically all non Sys Admins):
+
+{{{Opportunity.OwnerFullName}}} {{{Opportunity.OwnerFirstName}}} {{{Opportunity.OwnerLastName}}} {{{Opportunity.OwnerEmail}}}
+
+This seems to align with the Winter '27 release, but we cannot find anywhere in the release notes a change that points towards creating this issue.
+
+Other than creating a formula field to bring Owner information to the Opportunity level or giving our users View All Users permissions, is there anywhere specifically we can grant access back for these merge fields?
+
+Thanks",00003662,Security Admin Specialist,LWC Dev Specialist,FALSE
+"it's my first Job apex code please tell me why i am unable to run.
+
+        AsyncApexJob jobDetails = [Select id, Status, numberOfErrors, Createdby.Email
+                            from AsyncApexJob
+                            where Id =: bContext.getJobId()];
+
+        Messaging.SingleEmailMessage sEmail = New Messaging.SingleEmailMessage();
+
+        String[] toAddress = new String[]{'MyName@gmail.com'};
+sEmail.setToAddresses(toAddress);
+
+        String[] ccAddress = new String[]{'MyName@gmail.com', ''MyName@gmail.com''};
+        sEmail.setCCAddresses(ccAddress);
+
+        SEmail.SetReplyto('MyName@gmail.com');
+
+        SEmail.SetSenderDisplayName('My First Batch Apex Programming');
+                
+        String emailSubject = 'Dell Weekly customer Update Batch job Notification -UpdateAccountRecordsBatch '
+                    +'(bContext.getJobId())';
+        sEmail.setSubject(emailSubject);
+                    
+        String emailContent = 'Dear Customer Support, <br/><br/>'+
+            'We are pleased to inform you that we have processed the weekly customers Update batch job Successfully. <br/><br/>' +
+            'Here are the Batch Job Results....: <br/><br/>'+
+            'Batch Job Id is...: '+ jobDetails.id +
+            '<br/> Batch Job Name is...:UpdateAccountRecordsBatch'+
+            '<br/> Batch Job Status is....: '+ JobDetails.Status+
+            '<br/> Total Number of Batches...: '+JobDetails.TotalJobItems +
+            '<br/> Number of Batches Processed...: '+ JobDetails.JobitemsProcessed +
+            //'<br/> Number of Batches Failed....: '+ jobDetails.NumberofError +
+            '<br/> Batch job Owner Email Address...: '+ jobDetails.CreatedBy.Email +
+            '<br/> <br/> Please contact on the below Address is any queries. <br/><br/>'+
+            ' <i>*** This is system generated Email So please do not reply <i/> <br/><br/>'+
+            'Thanks & Regards,<br/>DELL CUSTOMER SUPPORT';
+
+        sEmail.setHtmlBody(emailContent);
+
+        Messaging.SendEmailResult[] results = 
+            messaging.SendEmail(new  Messaging.SingleEmailMessage[]{sEmail});
+    }
+}",00003663,Apex Dev Specialist,Apex Dev Specialist,TRUE
+"I have require rules that live in a constraint model that automatically adds different products based on the type of bundle that is added.
+
+I needed to add a new product to the rule so that we can add it to the rule. However when we added a new item via ""New Item"" in the visual editor:
+
+enter image description here
+
+And tried to add a bundle to the quote afterwards, the quote lines were not added and instead threw the following error:
+
+enter image description here
+
+The item was added as a standalone product, and not as part of a bundle.
+
+Tried commenting out the product in the CML editor which deleted the product from the model but my suspicion is that it has created other definitions in the backend that is now tripping up the pricing procedure.
+
+My questions would be
+
+What is the correct way to add a new product to the index if the product was not already showing?
+Has anyone ever into this issue before?",00003664,Apex Dev Specialist,LWC Dev Specialist,FALSE
+"I am trying to create a new PDE with an org which is a packaging org of a managed package. So I need to move all of the components over to the PDE in raw form. The package can't just be installed into the PDE because the namespace will be added automatically and the developers will not be able to edit it and deploy updates in the future. So I've made a git and am moving all of the components to the PDE from the git, but I'm running into dependent problems during my deploying because some Apex need other Apex that aren't in yet etc...
+
+This is turning into a real nightmare because it's thousands of Apex classes & triggers which have different dependencies among themselves.
+
+Does anybody know of a solution/tool out there for this ?
+
+Thank you.",00003665,Apex Dev Specialist,Apex Dev Specialist,TRUE
+"I have a mature CI/CD pipeline that has the ability to generate scratch orgs on demand with my latest package code SOURCE deployed from my repo.
+
+I have checked in an agent script agent -- version 3 and activated -- into the package repo and a new scratch org builds without error.
+
+However the agent is in limbo and corrupted as there is no user assigned to it in the new scratch org. The agent is listed in the Setup->Agentforce Studio-->Agentforce Agents list, but nothing comes up when I click on it.
+
+I checked in the /bots/ files for the original agent and the activated version. I also checked in the /genAIPlannerbundles/ files for the activated version -- the bundle, agentScirpt, and agentGraph files.
+
+enter image description here
+
+It appears that deploying these files to a new scratch org results in a corrupted agent. The main problem when I try to redeploy/activate from the IDE is apparently a missing user for the agent. But I cannot get to a UI that allows me to add a user...
+
+enter image description here
+
+My hunch is I checked the wrong/insufficient metadata.... Any help would be appreciated. Thanks!",00003666,Apex Dev Specialist,LWC Dev Specialist,FALSE
+"I've been familiarising with https://help.salesforce.com/s/articleView?id=platform.conditional_formatting_overview.htm&type=5 as a requirement has come up to highlight, when certain fields do not match. The feature looks great and I came across the following really useful blog post on ways to get around some of the limitations in the UI https://www.fixyour.org/posts/Conditional-Formating-To-Record-Fields-On-Dynamic-Forms/, from the Metadata directly. One item I don't see in the blog or in the release notes is the limitation or possibility on comparing two fields together. I can compare a field to a pre-defined string added within the condition but on trying Field A <> Field B this does not work and the assumption is because two fields cannot be compared.
+
+I thought I'd check in case anyone happened to have a hack for this? Can two fields be compared within the conditional formatting rule?
+
+Thanks",00003667,LWC Dev Specialist,LWC Dev Specialist,TRUE
+"If a public class implements both Schedulable and Queueable interface
+
+public class A implements Schedulable, Queueable {
+
+    public void execute(SchedulableContext c) {
+        //
+    }
+    public void execute(QueueableContext c) {
+        //
+    }
+}
+and then this class is enqueued,
+
+System.enqueueJob(new A());
+
+a run-time error is displayed
+
+Line: 1, Column: 1
+
+System.AsyncException: Queueable cannot be implemented with other system interfaces.",00003668,Apex Dev Specialist,Apex Dev Specialist,TRUE
+"In Agentforce Revenue Mangement, if DRO fulfillment is delayed by 10 days, can the billing schedule start date be adjusted accordingly? If so, how can this be done? If not, what alternative approaches are available to achieve the same outcome?
+
+Also If an order is activated but no Asset has been created yet — how can amendments/quantity changes be made?",00003669,Service Admin Specialist,LWC Dev Specialist,FALSE
+,,,,
+,,,Збігів,14
+,,,Інших призначень,16
